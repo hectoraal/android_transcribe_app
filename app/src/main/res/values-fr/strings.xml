@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Touches d\'édition de texte</string>
     <string name="setting_ime_edit_row_desc">Ajouter des touches de curseur, de sélection et de ponctuation au clavier vocal ; nécessite la touche clavier en haut</string>
 
+    <string name="setting_ime_one_hand">Touches à une main</string>
+    <string name="setting_ime_one_hand_desc">Empiler les touches d\'édition sur deux colonnes à côté de la zone d\'enregistrement pour les avoir toutes sous le pouce ; la touche virgule disparaît</string>
+    <string name="ime_one_hand_right">Droite</string>
+    <string name="ime_one_hand_left">Gauche</string>
+
     <string name="setting_subtitle_lines">Longueur des sous-titres</string>
     <string name="setting_subtitle_lines_desc">Nombre de lignes affichées par les sous-titres en direct ; le texte plus ancien défile</string>
     <string name="subtitle_lines_2">2 lignes</string>

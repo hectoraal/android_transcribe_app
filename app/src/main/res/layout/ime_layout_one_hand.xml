@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-handed arrangement of the voice keyboard (opt-in, and only offered
+     while the editing keys are on). The same keys as ime_layout.xml, stacked
+     two wide under the keyboard-switch key so every one of them sits under the
+     thumb; the record area keeps the rest of the width. Total height is the
+     304dp of the default arrangement, paid for by 40dp keys instead of 44dp —
+     the switch key keeps its size because it is shared with the status row.
+
+     Ids match ime_layout.xml so RustInputMethodService wires either one without
+     knowing which is up, and the keys this arrangement drops are still here as
+     hidden stubs so findViewById never returns null. Keep the two files in sync
+     when editing one.
+
+     The side is pinned to LTR so it stays physical: the user picks the side
+     their thumb reaches, not the side their script starts at, and the column
+     must not jump across the screen in an RTL locale. That also lets the
+     service mirror the layout by moving a child to the front (see
+     moveOneHandColumnToStart). The status text opts back out, so its own
+     wording still reads in the locale's direction. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="ltr"
+    android:background="?attr/colorSurface"
+    android:padding="12dp">
+
+    <!-- Status row -->
+    <LinearLayout
+        android:id="@+id/ime_status_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:id="@+id/ime_status_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="Tap to speak"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textDirection="locale"
+            android:textAlignment="viewStart"
+            android:paddingStart="4dp"/>
+
+        <ProgressBar
+            android:id="@+id/ime_progress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:visibility="gone"/>
+
+        <!-- Always shown here: the bottom row that would otherwise hold this key
+             is gone, and the shared weight lines it up with the column below. -->
+        <ImageView
+            android:id="@+id/ime_switch_keyboard_top"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:src="@drawable/ic_keyboard"
+            android:scaleType="centerInside"
+            android:background="@drawable/bg_ime_key"
+            android:tint="?attr/colorOnSurfaceVariant"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_marginStart="8dp"
+            android:contentDescription="Switch keyboard"/>
+    </LinearLayout>
+
+    <!-- Record area beside the key column, in the weights the status row uses.
+         The service moves the column to the front for a left-handed layout,
+         which is why this row and the column carry ids. -->
+    <LinearLayout
+        android:id="@+id/ime_body_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <FrameLayout
+            android:id="@+id/ime_record_container"
+            android:layout_width="0dp"
+            android:layout_height="232dp"
+            android:layout_weight="2"
+            android:clickable="true"
+            android:focusable="true">
+
+            <!-- The whole area is the record button; the circle only shows where
+                 it is. Matching the container keeps the glow unclipped. -->
+            <dev.notune.transcribe.MicLevelView
+                android:id="@+id/ime_mic_level"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"/>
+
+            <View
+                android:id="@+id/ime_record_circle"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_ime_record"/>
+
+            <ImageView
+                android:id="@+id/ime_mic_icon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_mic"
+                android:layout_gravity="center"
+                android:contentDescription="@string/section_ime"/>
+
+            <!-- The status line carries the "tap to stop" wording here, as it
+                 does whenever the editing keys are on. -->
+            <TextView
+                android:id="@+id/ime_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tap to Record"
+                android:layout_gravity="center_horizontal|bottom"
+                android:layout_marginBottom="12dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:visibility="gone"/>
+        </FrameLayout>
+
+        <!-- Five 40dp rows and their gaps come to the 232dp beside them. -->
+        <LinearLayout
+            android:id="@+id/ime_one_hand_column"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <ImageView
+                    android:id="@+id/ime_backspace_nav"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_backspace"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Backspace"/>
+
+                <ImageView
+                    android:id="@+id/ime_select"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_select_all"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Select"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/ime_word_left"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_word_left"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Previous word"/>
+
+                <ImageView
+                    android:id="@+id/ime_char_left"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_cursor_left"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Move left"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/ime_word_right"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_word_right"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Next word"/>
+
+                <ImageView
+                    android:id="@+id/ime_char_right"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_cursor_right"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Move right"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/ime_shift"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_shift"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Change case"/>
+
+                <ImageView
+                    android:id="@+id/ime_enter"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_enter"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Enter"/>
+            </LinearLayout>
+
+            <!-- Space takes the comma's slot: two columns leave room for one
+                 punctuation key, and a keyboard without a space bar is worse
+                 than one without a comma. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/ime_space"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_space"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/bg_ime_key"
+                    android:tint="?attr/colorOnSurfaceVariant"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Space"/>
+
+                <FrameLayout
+                    android:id="@+id/ime_period"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_ime_key"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Period">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="."
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginEnd="6dp"
+                        android:text="!"
+                        android:textSize="11sp"
+                        android:textColor="?attr/colorOnSurfaceVariant"/>
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Keys this arrangement drops, kept as hidden stubs so the service can
+         wire every key without knowing which layout it inflated. -->
+    <View
+        android:id="@+id/ime_switch_keyboard"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+
+    <View
+        android:id="@+id/ime_backspace"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+
+    <View
+        android:id="@+id/ime_comma"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+
+    <View
+        android:id="@+id/ime_nav_row"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+
+</LinearLayout>

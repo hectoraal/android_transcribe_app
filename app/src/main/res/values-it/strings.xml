@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Tasti di modifica del testo</string>
     <string name="setting_ime_edit_row_desc">Aggiungere tasti di cursore, selezione e punteggiatura alla tastiera vocale; richiede il tasto tastiera in alto</string>
 
+    <string name="setting_ime_one_hand">Tasti a una mano</string>
+    <string name="setting_ime_one_hand_desc">Impilare i tasti di modifica su due colonne accanto all\'area di registrazione così da averli tutti sotto il pollice; il tasto virgola viene rimosso</string>
+    <string name="ime_one_hand_right">Destra</string>
+    <string name="ime_one_hand_left">Sinistra</string>
+
     <string name="setting_subtitle_lines">Lunghezza sottotitoli</string>
     <string name="setting_subtitle_lines_desc">Quante righe mostrano i sottotitoli in tempo reale; il testo più vecchio scorre via</string>
     <string name="subtitle_lines_2">2 righe</string>

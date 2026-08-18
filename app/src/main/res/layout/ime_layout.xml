@@ -3,7 +3,12 @@
      opt-in (see the settings on the main screen): every view is inflated, and
      RustInputMethodService hides the ones the user has not enabled. Keeping a
      single layout means findViewById never returns null for a key that exists
-     in one arrangement but not the other. -->
+     in one arrangement but not the other.
+
+     The one-handed arrangement is a different enough shape to earn its own
+     file, ime_layout_one_hand.xml, which repeats these ids (stubbing out the
+     keys it drops) so the service still wires either one blind. Keep the two
+     in sync when editing a key here. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

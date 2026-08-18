@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Клавиши редактирования текста</string>
     <string name="setting_ime_edit_row_desc">Добавить клавиши курсора, выделения и пунктуации на голосовую клавиатуру; требует клавишу клавиатуры сверху</string>
 
+    <string name="setting_ime_one_hand">Клавиши для одной руки</string>
+    <string name="setting_ime_one_hand_desc">Расположить клавиши редактирования в два столбца рядом с областью записи, чтобы все они были под большим пальцем; клавиша запятой убирается</string>
+    <string name="ime_one_hand_right">Справа</string>
+    <string name="ime_one_hand_left">Слева</string>
+
     <string name="setting_subtitle_lines">Длина субтитров</string>
     <string name="setting_subtitle_lines_desc">Сколько строк показывают субтитры; более старый текст прокручивается</string>
     <string name="subtitle_lines_2">2 строки</string>

@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Textbearbeitungstasten</string>
     <string name="setting_ime_edit_row_desc">Tasten für Cursor, Auswahl und Satzzeichen zur Sprachtastatur hinzufügen; erfordert die Tastaturtaste oben</string>
 
+    <string name="setting_ime_one_hand">Einhandtasten</string>
+    <string name="setting_ime_one_hand_desc">Die Bearbeitungstasten zweispaltig neben den Aufnahmebereich stellen, damit sie alle unter einem Daumen liegen; die Kommataste entfällt</string>
+    <string name="ime_one_hand_right">Rechts</string>
+    <string name="ime_one_hand_left">Links</string>
+
     <string name="setting_subtitle_lines">Untertitellänge</string>
     <string name="setting_subtitle_lines_desc">Wie viele Zeilen die Live-Untertitel anzeigen; älterer Text scrollt weg</string>
     <string name="subtitle_lines_2">2 Zeilen</string>

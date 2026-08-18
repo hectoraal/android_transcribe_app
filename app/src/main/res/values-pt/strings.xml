@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Teclas de edição de texto</string>
     <string name="setting_ime_edit_row_desc">Adicionar teclas de cursor, seleção e pontuação ao teclado de voz; requer a tecla de teclado no topo</string>
 
+    <string name="setting_ime_one_hand">Teclas com uma mão</string>
+    <string name="setting_ime_one_hand_desc">Empilhar as teclas de edição em duas colunas ao lado da área de gravação para que fiquem todas sob o polegar; a tecla de vírgula é removida</string>
+    <string name="ime_one_hand_right">Direita</string>
+    <string name="ime_one_hand_left">Esquerda</string>
+
     <string name="setting_subtitle_lines">Comprimento das legendas</string>
     <string name="setting_subtitle_lines_desc">Quantas linhas as legendas ao vivo mostram; o texto mais antigo rola para fora</string>
     <string name="subtitle_lines_2">2 linhas</string>

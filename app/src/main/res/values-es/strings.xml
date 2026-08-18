@@ -43,6 +43,11 @@
     <string name="setting_ime_edit_row">Teclas de edición de texto</string>
     <string name="setting_ime_edit_row_desc">Añadir teclas de cursor, selección y puntuación al teclado de voz; requiere la tecla de teclado arriba</string>
 
+    <string name="setting_ime_one_hand">Teclas a una mano</string>
+    <string name="setting_ime_one_hand_desc">Apilar las teclas de edición en dos columnas junto al área de grabación para que queden todas bajo el pulgar; se pierde la tecla de coma</string>
+    <string name="ime_one_hand_right">Derecha</string>
+    <string name="ime_one_hand_left">Izquierda</string>
+
     <string name="setting_subtitle_lines">Longitud de subtítulos</string>
     <string name="setting_subtitle_lines_desc">Cuántas líneas muestran los subtítulos en directo; el texto antiguo se desplaza</string>
     <string name="subtitle_lines_2">2 líneas</string>

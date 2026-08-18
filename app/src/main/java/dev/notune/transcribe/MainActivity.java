@@ -10,10 +10,13 @@ import android.speech.RecognizerIntent;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +30,8 @@ import com.google.android.material.snackbar.Snackbar;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
@@ -102,8 +107,13 @@ public class MainActivity extends AppCompatActivity {
         // that switch shows as on and locked while they are enabled.
         CompoundButton kbKeyTop = bindMarkerSwitch(R.id.switch_ime_kb_key_top, "ime_kb_key_top", false);
         CompoundButton editRow = bindMarkerSwitch(R.id.switch_ime_edit_row, "ime_edit_row", false,
-                (button, isChecked) -> showKeyboardKeyImplied(kbKeyTop, isChecked));
+                (button, isChecked) -> {
+                    showKeyboardKeyImplied(kbKeyTop, isChecked);
+                    showOneHandSetting(isChecked);
+                });
         showKeyboardKeyImplied(kbKeyTop, editRow.isChecked());
+        setupOneHandSetting();
+        showOneHandSetting(editRow.isChecked());
 
         // Live subtitle line limit: 2 (default), 4, or 0 = unlimited.
         RadioGroup subsLinesGroup = findViewById(R.id.rg_subtitle_lines);
@@ -337,6 +347,66 @@ public class MainActivity extends AppCompatActivity {
         kbKeyTop.setOnCheckedChangeListener(null);
         kbKeyTop.setChecked(shown);
         kbKeyTop.setOnCheckedChangeListener(saved);
+    }
+
+    /**
+     * Binds the one-handed switch and its side spinner to the single stored
+     * value: no stored side means the switch is off and the keys keep their
+     * full-width rows. The switch writes the spinner's side straight away, so
+     * it can never end up on with nothing stored.
+     */
+    private void setupOneHandSetting() {
+        CompoundButton sw = findViewById(R.id.switch_ime_one_hand);
+        Spinner spinner = findViewById(R.id.spinner_ime_one_hand);
+
+        // Sides and their labels are read by the same index, and the stored
+        // value is looked up in the list rather than at a hardcoded position.
+        List<String> sides = Arrays.asList(ImePrefs.SIDE_RIGHT, ImePrefs.SIDE_LEFT);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, new String[]{
+                        getString(R.string.ime_one_hand_right),
+                        getString(R.string.ime_one_hand_left)});
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+
+        String side = ImePrefs.getOneHandSide(this);
+        sw.setChecked(!side.isEmpty());
+        spinner.setSelection(Math.max(0, sides.indexOf(side)), false);
+
+        sw.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            ImePrefs.setOneHandSide(this,
+                    isChecked ? sides.get(spinner.getSelectedItemPosition()) : "");
+            spinner.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                // A spinner reports its initial selection once it is laid out;
+                // ignoring that while the switch is off keeps it from turning
+                // the setting on by itself.
+                if (!sw.isChecked()) return;
+                String value = sides.get(position);
+                if (value.equals(ImePrefs.getOneHandSide(MainActivity.this))) return;
+                ImePrefs.setOneHandSide(MainActivity.this, value);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    /**
+     * The one-handed column rearranges the editing keys, so it is only offered
+     * while they are on. Only the display is hidden: the stored side stays, so
+     * turning the editing keys back on restores the arrangement.
+     */
+    private void showOneHandSetting(boolean editRowEnabled) {
+        CompoundButton sw = findViewById(R.id.switch_ime_one_hand);
+        findViewById(R.id.row_ime_one_hand)
+                .setVisibility(editRowEnabled ? View.VISIBLE : View.GONE);
+        findViewById(R.id.spinner_ime_one_hand)
+                .setVisibility(editRowEnabled && sw.isChecked() ? View.VISIBLE : View.GONE);
     }
 
     private void checkAndRequestPermissions() {

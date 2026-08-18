@@ -67,6 +67,10 @@ public class RustInputMethodService extends InputMethodService {
     // this process outlives the app screen where they are toggled.
     private boolean viewKbKeyTop = false;
     private boolean viewEditRow = false;
+    // Side the one-handed column was inflated on, or "" for the wide rows.
+    // Unlike the two above this picks the layout file, so a change to it can
+    // only be applied by inflating again.
+    private String viewOneHandSide = "";
     private Handler mainHandler;
     private boolean isRecording = false;
     private boolean pendingSwitchBack = false;
@@ -158,8 +162,13 @@ public class RustInputMethodService extends InputMethodService {
             viewIsNight = ThemePrefs.isNight(night);
             Context themed = DynamicColors.wrapContextIfAvailable(
                     new ContextThemeWrapper(night, R.style.AppTheme));
-            View view = LayoutInflater.from(themed).inflate(R.layout.ime_layout, null);
+            viewOneHandSide = oneHandSide();
+            View view = LayoutInflater.from(themed).inflate(
+                    viewOneHandSide.isEmpty()
+                            ? R.layout.ime_layout : R.layout.ime_layout_one_hand,
+                    null);
             inputView = view;
+            if (ImePrefs.SIDE_LEFT.equals(viewOneHandSide)) moveOneHandColumnToStart(view);
 
             // Handle window insets for avoiding navigation bar overlap
             view.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -421,10 +430,18 @@ public class RustInputMethodService extends InputMethodService {
         // (long-lived) IME process stays alive, so check them every time the
         // keyboard is about to be shown.
         boolean night = ThemePrefs.isNight(ThemePrefs.wrapForNight(this, ThemePrefs.getMode(this)));
-        if (inputView != null && night != viewIsNight) {
-            // A theme change needs a fresh inflate to re-resolve every attribute.
+        if (inputView != null
+                && (night != viewIsNight || !oneHandSide().equals(viewOneHandSide))) {
+            // A theme change needs a fresh inflate to re-resolve every attribute,
+            // and the one-handed column lives in its own layout file rather than
+            // in keys this one could hide.
             cancelKeyRepeats();
             setInputView(onCreateInputView());
+            // The insets pass for this window has already run, so the fresh view
+            // never gets the navigation-bar padding onCreateInputView adds for
+            // it — the keyboard would come back exactly one bottom inset shorter
+            // (48dp here) and the last key row would be clipped away.
+            inputView.requestApplyInsets();
         } else if (inputView != null
                 && (isKbKeyTopEnabled() != viewKbKeyTop || isEditRowEnabled() != viewEditRow)) {
             // The keys are all inflated already, so this is only a visibility
@@ -682,11 +699,39 @@ public class RustInputMethodService extends InputMethodService {
     }
 
     /**
+     * Mirrors the one-handed layout for a left-handed grip, moving the switch
+     * key along with the column it heads. The sides are physical: the user
+     * picks the one their thumb reaches, not the one their script starts at,
+     * which is why the layout pins itself to LTR (see ime_layout_one_hand.xml)
+     * and this can treat first-child and start-margin as "left".
+     */
+    private void moveOneHandColumnToStart(View view) {
+        moveToRowStart(view.findViewById(R.id.ime_body_row),
+                view.findViewById(R.id.ime_one_hand_column));
+        moveToRowStart(view.findViewById(R.id.ime_status_row),
+                view.findViewById(R.id.ime_switch_keyboard_top));
+    }
+
+    /** Moves a child to the front of its row, flipping its gap to the far side. */
+    private void moveToRowStart(LinearLayout row, View child) {
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) child.getLayoutParams();
+        // Swapped rather than restated, so the gap keeps following the layout.
+        params.setMarginEnd(params.getMarginStart());
+        params.setMarginStart(0);
+        row.removeView(child);
+        row.addView(child, 0, params);
+    }
+
+    /**
      * Shows the keys the user has opted into. Every key is inflated either way
      * (see ime_layout.xml), so this only flips visibility — no findViewById can
      * come back null for an arrangement that isn't in use.
      */
     private void applyKeyLayout(View view) {
+        // The one-handed arrangement is its own layout file, so which keys it
+        // shows is already settled: nothing here to toggle.
+        if (!viewOneHandSide.isEmpty()) return;
+
         view.findViewById(R.id.ime_switch_keyboard_top)
                 .setVisibility(viewKbKeyTop ? View.VISIBLE : View.GONE);
         switchKeyboardButton.setVisibility(viewKbKeyTop ? View.GONE : View.VISIBLE);
@@ -1109,6 +1154,16 @@ public class RustInputMethodService extends InputMethodService {
 
     private boolean isEditRowEnabled() {
         return new File(getFilesDir(), "ime_edit_row").exists();
+    }
+
+    /**
+     * Side of the one-handed key column, or "" for the full-width rows. The
+     * column is a rearrangement of the editing keys, so it only applies while
+     * those are on; the stored side outlives turning them off and comes back
+     * with them.
+     */
+    private String oneHandSide() {
+        return isEditRowEnabled() ? ImePrefs.getOneHandSide(this) : "";
     }
 
     /** "Record in background" is default ON; the marker file is the opt-out. */
